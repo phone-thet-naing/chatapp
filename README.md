@@ -1,0 +1,1 @@
+This Chat app project is to learn how Websocket works
