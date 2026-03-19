@@ -1,17 +1,22 @@
-export interface ChatMessage {
-    id: string;
-    senderId: string;
-    username: string;
-    text: string;
-    timestamp: number;
-    roomId: string;
+export interface MessageData {
+    room: string;
+    author: string;
+    message: string;
+    timestamp: string;
+    isSystem?: boolean;
 }
 
 export interface ServerToClientEvents {
-    receive_message: (data: any) => void;
+    receive_message: (data: MessageData) => void;
+    room_data: ({ room, count }: { room: string, count: number }) => void;
 }
 
 export interface ClientToServerEvents {
-    send_message: (data: any) => void;
-    join_room: (roomId: string) => void;
+    send_message: (data: MessageData) => void;
+    join_room: (data: JoinRoomData) => void;
+}
+
+export interface JoinRoomData {
+    room: string,
+    username: string
 }
