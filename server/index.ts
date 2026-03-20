@@ -42,6 +42,10 @@ io.on("connection", (socket) => {
         })
     })
 
+    socket.on('typing', (data: { room: string; username: string; isTyping: boolean}) => {
+        socket.to(data.room).emit('display_typing', data);
+    })
+
     // Listen for a message from a client
     socket.on("send_message", (data: MessageData) => {
         socket.to(data.room).emit("receive_message", data)
