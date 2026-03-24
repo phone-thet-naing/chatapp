@@ -2,7 +2,7 @@
 
 import { useSocket } from "@/context/SocketContext";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageData, TypingEventData } from "../../../shared/types";
 
 
@@ -16,6 +16,7 @@ export default function Home() {
   const [currentMessage, setCurrentMessage] = useState('');
   const [messageList, setMessageList] = useState<MessageData[]>([]);
   const [typingUser, setTypingUser] = useState<string | null>(null);
+  const messageEndRef = useRef<HTMLDivElement>(null);
   let typingTimeout: NodeJS.Timeout;
 
   const sendMessage = async () => {
@@ -140,47 +141,48 @@ export default function Home() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <p className="text-gray-400 italic text-center">Welcome to the room</p>
-            {messageList.map((msgContent, index) => (
-              <div key={index} className="flex items-start gap-2.5 mb-2">
-
-                <div className="flex flex-col w-full max-w-[320px] leading-1.5 p-4 bg-neutral-50 rounded-e-lg rounded-es-lg">
-                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
-                    <span className="text-sm font-semibold text-heading">{msgContent.author}</span>
-                    <span className="text-sm text-body">{msgContent.timestamp}</span>
+            {messageList.map((msgContent, index) => {
+              if (msgContent.isSystem) {
+                return (
+                  <div key={index} className="text-center my-2 animate-message-pop">
+                    <span className="bg-gray-100 text-gray-500 text-[10px] px-3 py-1 rounded-full italic">
+                      {msgContent.message}
+                    </span>
                   </div>
-                  <p className="text-sm py-2.5 text-body">{msgContent.message}</p>
-                  <span className="text-xs text-body">Delivered</span>
+                )
+              }
+
+              // For user messages 
+              return (
+                <div key={index}
+                  className={`p-3 mb-1 rounded-2xl max-w-[75%] shadow-sm animate-message-pop ${username === msgContent.author
+                    ? "bg-blue-500 text-white self-end rounded-br-none"
+                    : "bg-white border border-gray-100 text-gray-800 self-start rounded-bl-none"
+                    }`}
+                >
+                  <p className="font-bold text-[10px] mb-1 tracking-wide opacity-80 uppercase">
+                    {msgContent.author}
+                  </p>
+                  <p className="text-sm leading-relaxed">{msgContent.message}</p>
+                  <p className="text-[10px] text-right mt-1.5 opacity-60 font-mono">{msgContent.timestamp}</p>
+
                 </div>
-                <button id="dropdownMenuIconButton" data-dropdown-toggle="dropdownDots" data-dropdown-placement="bottom-start" className="inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none" type="button">
-                  <svg className="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeLinecap="round" strokeWidth="3" d="M12 6h.01M12 12h.01M12 18h.01" /></svg>
-                </button>
-                <div id="dropdownDots" className="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg w-40 hidden">
-                  <ul className="p-2 text-sm text-body font-medium" aria-labelledby="dropdownMenuIconButton">
-                    <li>
-                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Reply</a>
-                    </li>
-                    <li>
-                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Forward</a>
-                    </li>
-                    <li>
-                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Copy</a>
-                    </li>
-                    <li>
-                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Report</a>
-                    </li>
-                    <li>
-                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Delete</a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            ))}
+              )
+            })}
+            <div ref={messageEndRef} />
           </div>
 
 
           <div className="px-4 py-1 h-6">
             {typingUser && (
-              <p className="text-xs italic animate-pulse text-gray-500">{typingUser} is typing...</p>
+              <div className="flex items-center gap-2 text-gray-400 animate-pulse">
+                <div className="flex gap-1">
+                  <span className="w-1 h-1 bg-gray-400 rounded-full animate-bounce"></span>
+                  <span className="w-1 h-1 bg-gray-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                  <span className="w-1 h-1 bg-gray-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                </div>
+                <p className="text-[11px] italic">{typingUser} is typing...</p>
+              </div>
             )}
           </div>
           <div className="p-4 border-t flex gap-2">
