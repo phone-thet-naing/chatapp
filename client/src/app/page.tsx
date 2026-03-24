@@ -141,10 +141,38 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto p-4">
             <p className="text-gray-400 italic text-center">Welcome to the room</p>
             {messageList.map((msgContent, index) => (
-              <div key={index}>
-                <p>{msgContent.author !== 'System' && msgContent.author}</p>
-                <p className="">{msgContent.message}</p>
-                <p>{msgContent.timestamp}</p>
+              <div key={index} className="flex items-start gap-2.5 mb-2">
+
+                <div className="flex flex-col w-full max-w-[320px] leading-1.5 p-4 bg-neutral-50 rounded-e-lg rounded-es-lg">
+                  <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
+                    <span className="text-sm font-semibold text-heading">{msgContent.author}</span>
+                    <span className="text-sm text-body">{msgContent.timestamp}</span>
+                  </div>
+                  <p className="text-sm py-2.5 text-body">{msgContent.message}</p>
+                  <span className="text-xs text-body">Delivered</span>
+                </div>
+                <button id="dropdownMenuIconButton" data-dropdown-toggle="dropdownDots" data-dropdown-placement="bottom-start" className="inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none" type="button">
+                  <svg className="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeLinecap="round" strokeWidth="3" d="M12 6h.01M12 12h.01M12 18h.01" /></svg>
+                </button>
+                <div id="dropdownDots" className="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg w-40 hidden">
+                  <ul className="p-2 text-sm text-body font-medium" aria-labelledby="dropdownMenuIconButton">
+                    <li>
+                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Reply</a>
+                    </li>
+                    <li>
+                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Forward</a>
+                    </li>
+                    <li>
+                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Copy</a>
+                    </li>
+                    <li>
+                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Report</a>
+                    </li>
+                    <li>
+                      <a href="#" className="block w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded-md">Delete</a>
+                    </li>
+                  </ul>
+                </div>
               </div>
             ))}
           </div>
