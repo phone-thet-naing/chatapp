@@ -8,7 +8,7 @@ import { MessageData, TypingEventData } from "../../../shared/types";
 
 
 export default function Home() {
-  const { socket, isConnected } = useSocket()
+  const { socket, isConnected } = useSocket();
   const [userCount, setUserCount] = useState(0);
   const [status, setStatus] = useState<'idle' | 'loading' | 'joined'>('idle');
   const [username, setUsername] = useState<string>('');
@@ -17,6 +17,7 @@ export default function Home() {
   const [messageList, setMessageList] = useState<MessageData[]>([]);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const messageEndRef = useRef<HTMLDivElement>(null);
+  const [rooms, setRooms] = useState<string[]>([]);
   let typingTimeout: NodeJS.Timeout;
 
   const sendMessage = async () => {
@@ -47,6 +48,13 @@ export default function Home() {
       }, 2000)
     }
   }
+  
+  // Scroll to the bottom of the message list when a new message arrives
+  useEffect(() => {
+    if (messageEndRef.current) {
+      messageEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messageList]);
 
   // Listen for incoming messages
   useEffect(() => {
@@ -125,7 +133,7 @@ export default function Home() {
 
       {/* JOINED STATE */}
       {status === 'joined' && (
-        <div className="w-full max-w-2xl bg-white rounded-lg shadow-xl h-[600px] flex flex-col">
+        <div className="w-full max-w-2xl bg-white rounded-lg shadow-xl h-150 flex flex-col">
           <div className="p-4 border-b bg-blue-500 text-white rounded-t-lg">
             <h2 className="font-bold">Room: {room}</h2>
             <p className="text-xs opacity-80">Logged in as user: {username}</p>
@@ -160,11 +168,11 @@ export default function Home() {
                     : "bg-white border border-gray-100 text-gray-800 self-start rounded-bl-none"
                     }`}
                 >
-                  <p className="font-bold text-[10px] mb-1 tracking-wide opacity-80 uppercase">
+                  <p className="font-bold text-xs mb-1 tracking-wide opacity-80">
                     {msgContent.author}
                   </p>
                   <p className="text-sm leading-relaxed">{msgContent.message}</p>
-                  <p className="text-[10px] text-right mt-1.5 opacity-60 font-mono">{msgContent.timestamp}</p>
+                  <p className="text-[10px] text-right mt-1.5 opacity-60 font-mono font-bold">{msgContent.timestamp}</p>
 
                 </div>
               )
@@ -188,7 +196,7 @@ export default function Home() {
           <div className="p-4 border-t flex gap-2">
             <input
               type="text"
-              className="p-4 rounded flex-1 border"
+              className="p-4 rounded flex-1 border text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
               value={currentMessage}
               placeholder="Type a message..."
               onChange={(e) => {
@@ -198,7 +206,7 @@ export default function Home() {
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
             />
             <button
-              className="bg-blue-500 text-white px-4 py-2 rounded cursor-pointer"
+              className="bg-blue-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-blue-600"
               onClick={sendMessage}
             >
               Send
